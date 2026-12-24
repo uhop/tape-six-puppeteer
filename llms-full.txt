@@ -205,7 +205,7 @@ A single `runDriverCli({packageUrl, commandName, description, supportedBrowsers,
 The Puppeteer adapter for the kit base in `tape-six/driver/TestWorker.js`. The base owns the task lifecycle — per-task `BrowserContext` → `Page` (full origin/storage isolation) with completion driven by the page `close` event, the `__tape6_reporter` / `__tape6_error` page functions, iframe injection via `tape-six/driver/bootstrap.js`, cooperative drain + `graceTimeout` force-kill, launch-failure reporting (a missing engine fails the run rather than reporting a false pass), and cleanup. The adapter supplies the driver-specific members:
 
 - **`supportedBrowsers`** — `['chromium', 'firefox']`; also exported and passed to `runDriverCli` as the single source of truth for CLI validation.
-- **`pageErrorEvent`** — `'error'` (Puppeteer's page-level error event).
+- **`pageErrorEvent`** — `'pageerror'` (Puppeteer's event for an uncaught exception in the page).
 - **`launchBrowser(name, {insecure})`** — `puppeteer.launch({browser})`, headless, mapping the user-facing `chromium` to Puppeteer's `chrome` product (Chrome for Testing; Firefox runs over WebDriver BiDi), `--no-sandbox` on Chromium only; `insecure` adds `acceptInsecureCerts: true` at launch (the h2 self-signed certificate; the launch-level option covers both engines). Wraps a launch failure with an `npx puppeteer browsers install <product>` hint.
 - **`newContext(browser)`** — an isolated context per task via `createBrowserContext()`; isolation only, since the cert flag is taken at launch.
 

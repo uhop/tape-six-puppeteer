@@ -13,7 +13,7 @@ export const supportedBrowsers = ['chromium', 'firefox'];
 // lifecycle (contexts, iframes, control plane) lives in the base class.
 export class TestWorker extends DriverTestWorker {
   supportedBrowsers = supportedBrowsers;
-  pageErrorEvent = 'error';
+  pageErrorEvent = 'pageerror';
   async launchBrowser(name, {insecure}) {
     // Puppeteer's launch `browser` option names the product: 'chrome' (a
     // Chromium build — Chrome for Testing) or 'firefox' (driven over WebDriver
