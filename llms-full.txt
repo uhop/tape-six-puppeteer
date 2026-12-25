@@ -246,7 +246,7 @@ iframe tape-six → ProxyReporter → window.parent.__tape6_reporter(id, event)
 
 ### Worker control channel
 
-`TestWorker` implements the provider side of tape-six's worker control channel (full spec in the tape-six repo's `dev-docs/worker-control-channel.md`) — the implementation lives in the kit base and is inherited by the adapter. The runner stops a worker through `destroyTask(id, reason)`:
+`TestWorker` implements the provider side of tape-six's worker control channel (described in the tape-six repository's `ARCHITECTURE.md` § Worker control channel) — the implementation lives in the kit base and is inherited by the adapter. The runner stops a worker through `destroyTask(id, reason)`:
 
 - `done` — the test finished; close its context now.
 - `failOnce` / `timeout` (abort) — drain cooperatively first: post `{type: 'tape6-terminate'}` into the test's iframe so `tape-six` arms `stopTest` and fires the abort signal, unwinding the test at its next assertion and running its cleanup hooks. If the test doesn't exit within `graceTimeout` (`TAPE6_GRACE_TIMEOUT`), force-kill it by closing the `BrowserContext` — the real kill an in-page iframe can't perform on itself.
