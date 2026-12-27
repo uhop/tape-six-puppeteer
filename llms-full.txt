@@ -265,7 +265,7 @@ This is the driver-backed browser's answer to "no in-page force-kill": a hung, n
 
 ## Dependencies
 
-- **`tape-six`** (^1.15.0 — the driver-kit floor) — the core test library. Imports: `driver/TestWorker.js` (the kit base class), `driver/cli.js` (`runDriverCli`), plus `utils/config.js` (`printFlagOptions`) in the wrapper bin.
+- **`tape-six`** (1.15.0 or later, for the driver kit; the range is in `package.json`) — the core test library. Imports: `driver/TestWorker.js` (the kit base class), `driver/cli.js` (`runDriverCli`), plus `utils/config.js` (`printFlagOptions`) in the wrapper bin.
 - **`puppeteer`** — headless browser automation (Chromium and Firefox). Its install script downloads Chrome; Firefox fetched on demand (`npm run browser:all`).
 
 ## Writing tests

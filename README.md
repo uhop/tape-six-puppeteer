@@ -190,6 +190,7 @@ LLM-friendly documentation is available:
 
 The most recent releases:
 
+- 1.2.3 _Bug fixes: a test file with a syntax error or a top-level throw now shows its own error, and a failed Chrome download no longer breaks the install. Requires tape-six 1.19 or later. Updated dependencies._
 - 1.2.2 _Adopted tape-six's shared browser-driver kit (requires tape-six 1.15+). Updated dependencies._
 - 1.2.1 _Fixed server readiness probing. Updated dependencies._
 - 1.2.0 _Added HTTP/2 mode and multi-engine fan-out._
