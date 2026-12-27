@@ -64,8 +64,8 @@
     "llms-full.txt"
   ],
   "dependencies": {
-    "puppeteer": "^26.1.0",
-    "tape-six": "^1.18.1"
+    "puppeteer": "^26.3.0",
+    "tape-six": "^1.19.0"
   },
   "tape6": {
     "browser": [
@@ -83,8 +83,8 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "prettier": "^3.10.2",
-    "typescript": "^7.0.2"
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
   },
   "allowScripts": {
     "puppeteer": true

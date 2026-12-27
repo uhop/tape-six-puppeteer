@@ -54,14 +54,15 @@ tape6-puppeteer [--flags FLAGS] [--par N] [--browser NAME] [--browsers LIST] [--
 - `--par N` (`-p`) — number of parallel iframes. Default: all CPU cores (via `os.availableParallelism()` or `navigator.hardwareConcurrency`).
 - `--browser NAME` (`-b`) — browser engine: `chromium` (default) or `firefox`. Overrides `TAPE6_BROWSER`. Only Chrome is installed by `postinstall`; a missing engine fails the run with an `npx puppeteer browsers install <product>` hint.
 - `--browsers LIST` — multi-engine fan-out: comma-separated engine names or `all` (env: `TAPE6_BROWSERS`; overrides `--browser`). Runs the full suite once per engine sequentially — fresh reporter and per-engine summary each — then prints a final `Browsers: <name> PASS|FAIL, ...` line; exits non-zero if any engine fails. Duplicates are deduped; a failed-to-launch engine records FAIL and the remaining engines still run.
-- `--start-server` — auto-start `tape6-server` if not already running.
+- `--start-server` — start a `tape6-server` for this run, on the server URL's port or on a free one when that is taken. Never uses a server that is already running; to use one, omit this option.
 - `--h2` — HTTP/2 mode: implies an `https:` server URL and is passed through to a self-launched server. Overrides `TAPE6_PROTOCOL` and the `tape6.server.protocol` config (flag > env > config, mirroring the server's own resolution).
 - `--server-url URL` (`-u`) — server URL. Overrides `TAPE6_SERVER_URL` and `HOST`/`PORT`. An explicit `https:` URL enables TLS handling even without `--h2`.
 - `--self` — prints the absolute path to `tape6-puppeteer.js` and exits. Used in cross-runtime scripts.
 - `--info` — prints runtime, reporter, flags, parallelism, and resolved test files, then exits. Does not require a running server.
 - `--help` (`-h`) — shows help message with all options and flag descriptions, then exits.
 - `--version` (`-v`) — prints version and exits.
-- Positional arguments: test file glob patterns. If none given, resolved from configuration.
+- Positional arguments: test files, folders, glob patterns, or `@name` groups from the configuration. If none given, resolved from configuration. A named file or group that doesn't exist ends the run with exit code 1 before any test runs.
+- Not supported: tape-six's filter by test name. `--filter` is read as a file name, and `TAPE6_FILTER` is ignored.
 - Options accept `--flags FO` or `--flags=FO`. The `=` form does not support quoting.
 
 ### Examples
@@ -130,8 +131,8 @@ TAPE6_FLAGS=FO tape6-puppeteer --start-server
 
 `tape6-puppeteer` requires `tape6-server` (from `tape-six`) to serve test files to the browser.
 
-- `--start-server`: auto-starts the server before running tests.
-- Without it: the server must already be running. The runner prints instructions if it's unreachable. Probes are deadline-bounded (3s per request); a TLS request answered in plaintext (an h1 server on an `https:` URL) is reported as a protocol mismatch instead of hanging.
+- `--start-server`: starts a server of the run's own before running tests, and stops it at the end. It listens on the server URL's port, or on a free one when that is taken, so runs from several projects don't share a server. The `Connected to` line shows the URL in use.
+- Without it: the server must already be running at the server URL. The runner prints instructions if it's unreachable. Probes are deadline-bounded (3s per request); a TLS request answered in plaintext (an h1 server on an `https:` URL) is reported as a protocol mismatch instead of hanging.
 - Server URL: `TAPE6_SERVER_URL` env var, or `HOST`/`PORT`, or default `http://localhost:3000`.
 - Server endpoints used: `GET /--tests` (test file list), `GET /--patterns?q=...` (filtered file list), `GET /--importmap` (import map).
 - HTTP/2 (tape-six 1.12+): enable with `--h2`, `TAPE6_PROTOCOL=h2`, or `tape6.server.protocol` in config — the runner resolves flag > env > config exactly like the server, upgrades the server URL to `https:`, and passes `--h2` to a self-launched server. The h2 server mode is Node-only; under Bun/Deno the server child is spawned with `node` from `PATH`. HTTP/1.1 stays the default (self-signed TLS blocks service-worker registration; h2 exists for h2-only features such as Chromium's `fetch()` request-body streaming).
@@ -173,7 +174,8 @@ The `importmap` section is served by `tape6-server` at `/--importmap` and inject
 - `HOST` — server hostname (default: `localhost`).
 - `PORT` — server port (default: `3000`).
 - `TAPE6_GRACE_TIMEOUT` — control channel: ms a worker gets to drain (run cleanup hooks) after a terminate, before its browser context is force-closed (default: `5000`).
-- `TAPE6_WORKER_TIMEOUT` — control channel: per-worker wall-clock deadline in ms; on expiry the worker is drained then force-killed (default: `0`, disabled). Both are honored by a `tape-six` that ships the hub control plane.
+- `TAPE6_WORKER_START_TIMEOUT` — ms a test file has to start its first test, counted from when its page is ready; past it, the file fails with `No tests started in <n>ms` (default: `30000`).
+- `TAPE6_WORKER_TIMEOUT` — control channel: per-file wall-clock deadline in ms, counted from the file's first report, so loading doesn't use it up; on expiry the worker is drained then force-killed, and the file fails with `Terminated after <n>ms` (default: `0`, disabled).
 
 ## Architecture
 
@@ -193,12 +195,12 @@ A single `runDriverCli({packageUrl, commandName, description, supportedBrowsers,
 1. Parses CLI arguments (`--flags`, `--par`, `--browser`, `--browsers`, `--start-server`, `--h2`, `--server-url`, `--info`, positional test patterns) and validates the engine selection against `supportedBrowsers`.
 2. Resolves the protocol the way the server does (`--h2` > `TAPE6_PROTOCOL` > `tape6.server.protocol` config > `h1`); in h2 mode upgrades the server URL scheme to `https:`.
 3. Initializes the reporter.
-4. Ensures `tape6-server` is reachable (auto-starts if `--start-server`, passing `--h2` for an `https:` URL; under Bun/Deno the h2 server child runs on `node`). Probes have a per-request deadline; a TLS-vs-plaintext mismatch is reported explicitly, and self-launch waits briefly for the port to free after one (chained h1 → h2 runs).
+4. With `--start-server`, starts a `tape6-server` of the run's own on the URL's port, or on a free one when that is taken (passing `--h2` for an `https:` URL; under Bun/Deno the h2 server child runs on `node`), and waits up to 15s for it to listen. Otherwise checks that the server at the URL answers; the probe has a deadline, and a TLS-vs-plaintext mismatch is reported explicitly.
 5. Fetches test files from server via `GET /--patterns?q=...` (if patterns given) or `GET /--tests`.
 6. Fetches importmap from `GET /--importmap`. All control requests go through tape-six's `utils/controlFetch.js`, which tolerates the server's self-signed certificate on `https:` with request-scoped trust.
 7. For each selected engine (one by default; several with `--browsers`), creates a `TestWorker` instance and executes all test files — a fresh reporter per engine so counts and summaries are per-engine.
 8. Reports final results (plus a per-engine `Browsers: ... PASS|FAIL` line when fanning out) and exits with code 0 (success) or 1 (any failure on any engine).
-9. Kills auto-started server on exit.
+9. Stops the server it started on exit.
 
 ### TestWorker (`src/TestWorker.js`)
 
@@ -243,6 +245,14 @@ iframe tape-six → ProxyReporter → window.parent.__tape6_reporter(id, event)
 ### Unsupported files
 
 `.cjs`, `.ts`, `.cts`, `.mts` files are skipped with a warning.
+
+### Load failures
+
+A test file that fails before its first report fails by name, and the other files still run (unless fail-once stops the run):
+
+- A `.js`/`.mjs` file that can't be fetched, or that imports a module that can't be: `Cannot load /<file> or a module it imports` in Chromium, Firefox's own loading error in Firefox.
+- A syntax error or an exception at the top level of any test file: the error itself.
+- A file that starts no test within `TAPE6_WORKER_START_TIMEOUT`: `No tests started in <n>ms`. This covers a file that declares no tests, one that is stuck at its top level, and, in Chromium, an `.html` file with an import that can't be fetched. Firefox reports that import as an error at once.
 
 ### Worker control channel
 

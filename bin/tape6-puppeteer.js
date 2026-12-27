@@ -32,7 +32,7 @@ if (process.argv.includes('--help') || process.argv.includes('-h')) {
       '--browsers <list>',
       'Run several engines: comma-separated or "all" (env: TAPE6_BROWSERS; overrides --browser)'
     ],
-    ['--start-server', 'Auto-start tape6-server'],
+    ['--start-server', "Start a tape6-server for this run (on a free port if the URL's is taken)"],
     ['--h2', 'HTTP/2 mode: https server URL, --h2 self-launch (env: TAPE6_PROTOCOL=h2)'],
     ['--info', 'Show configuration info and exit'],
     ['--self', 'Print the path to this script and exit'],

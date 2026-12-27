@@ -70,7 +70,8 @@ npm test
 
 `tape6-puppeteer` requires `tape6-server` (from `tape-six`) to serve test files to the browser.
 
-- **Auto-start:** use `--start-server` to launch it automatically.
+- **Auto-start:** use `--start-server` to start a server for the run. It takes the port in the
+  server URL, or a free port when that one is taken, and stops when the run ends.
 - **Manual:** run `npx tape6-server` in a separate terminal, then run tests without `--start-server`.
 - **Custom URL:** use `--server-url URL` (`-u`), or set `TAPE6_SERVER_URL` or `HOST`/`PORT` environment variables.
 
