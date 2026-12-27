@@ -21,7 +21,8 @@ modules or `.html` files.
 npm i -D tape-six-puppeteer
 ```
 
-Puppeteer's bundled Chromium is installed automatically via `postinstall`. Firefox is
+Puppeteer downloads Chrome when it is installed. npm 12 skips install scripts that you haven't
+approved, so there, run `npx puppeteer browsers install chrome` once. Firefox is
 optional — add it with `npm run browser:all` (or `npx puppeteer browsers install firefox`)
 when you want to run on that engine.
 
@@ -110,7 +111,7 @@ tape6-puppeteer --start-server --browser firefox --flags FO
 TAPE6_BROWSER=firefox tape6-puppeteer --start-server --flags FO
 ```
 
-Only Chromium is installed by `postinstall`. Install Firefox on demand (a run that
+Only Chrome is downloaded during the installation. Install Firefox on demand (a run that
 requests a missing engine fails with an install hint):
 
 ```bash

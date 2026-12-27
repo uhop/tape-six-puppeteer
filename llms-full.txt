@@ -17,7 +17,7 @@
 npm i -D tape-six-puppeteer
 ```
 
-Puppeteer's bundled Chromium is installed automatically via `postinstall`. Firefox is optional — add it with `npm run browser:all` (or `npx puppeteer browsers install firefox`).
+Puppeteer's own install script downloads Chrome. npm 12 skips install scripts that the project hasn't approved: run `npx puppeteer browsers install chrome` once, or approve the script with `npm install-scripts approve puppeteer --no-allow-scripts-pin` before a clean install. Firefox is optional — add it with `npm run browser:all` (or `npx puppeteer browsers install firefox`).
 
 ## Quick start
 
@@ -52,7 +52,7 @@ tape6-puppeteer [--flags FLAGS] [--par N] [--browser NAME] [--browsers LIST] [--
 
 - `--flags FLAGS` (`-f`) — output control flags (see Supported flags below).
 - `--par N` (`-p`) — number of parallel iframes. Default: all CPU cores (via `os.availableParallelism()` or `navigator.hardwareConcurrency`).
-- `--browser NAME` (`-b`) — browser engine: `chromium` (default) or `firefox`. Overrides `TAPE6_BROWSER`. Only Chrome is installed by `postinstall`; a missing engine fails the run with an `npx puppeteer browsers install <product>` hint.
+- `--browser NAME` (`-b`) — browser engine: `chromium` (default) or `firefox`. Overrides `TAPE6_BROWSER`. Puppeteer's install script fetches only Chrome; a missing engine fails the run with an `npx puppeteer browsers install <product>` hint.
 - `--browsers LIST` — multi-engine fan-out: comma-separated engine names or `all` (env: `TAPE6_BROWSERS`; overrides `--browser`). Runs the full suite once per engine sequentially — fresh reporter and per-engine summary each — then prints a final `Browsers: <name> PASS|FAIL, ...` line; exits non-zero if any engine fails. Duplicates are deduped; a failed-to-launch engine records FAIL and the remaining engines still run.
 - `--start-server` — start a `tape6-server` for this run, on the server URL's port or on a free one when that is taken. Never uses a server that is already running; to use one, omit this option.
 - `--h2` — HTTP/2 mode: implies an `https:` server URL and is passed through to a self-launched server. Overrides `TAPE6_PROTOCOL` and the `tape6.server.protocol` config (flag > env > config, mirroring the server's own resolution).
@@ -217,7 +217,7 @@ Types ship as a hand-written sidecar (`src/TestWorker.d.ts`, advertised via `// 
 
 The engine is chosen with `--browser <chromium|firefox>` / `-b`, or `TAPE6_BROWSER` (precedence: CLI > env > default `chromium`). The CLI validates the value against `supportedBrowsers` (exported from `src/TestWorker.js` — the single source of truth) and exits with an error on an unknown engine. The kit base then resolves it and calls the adapter's `launchBrowser(name, {insecure})` — `puppeteer.launch({browser})`, mapping the user-facing `chromium` to Puppeteer's launch product `chrome` (a Chromium build, Chrome for Testing) and driving Firefox over WebDriver BiDi. `--no-sandbox` is applied to Chromium only (Firefox launches without it). The per-context model, iframe injection, data plane, and control channel are identical across both engines — only the launched browser differs.
 
-`postinstall` fetches only Chrome; Firefox is installed on demand (`npm run browser:all`, or `npx puppeteer browsers install firefox`). Requesting an engine that isn't installed surfaces a clear `npx puppeteer browsers install <product>` hint and fails the run (a launch failure reports a failure, so the run exits non-zero rather than a false pass).
+Puppeteer's install script fetches only Chrome; Firefox is installed on demand (`npm run browser:all`, or `npx puppeteer browsers install firefox`). Requesting an engine that isn't installed surfaces a clear `npx puppeteer browsers install <product>` hint and fails the run (a launch failure reports a failure, so the run exits non-zero rather than a false pass).
 
 The sibling package `tape-six-playwright` exposes the same `--browser` / `TAPE6_BROWSER` contract, plus `webkit` (Puppeteer drives only Chromium and Firefox).
 
@@ -266,7 +266,7 @@ This is the driver-backed browser's answer to "no in-page force-kill": a hung, n
 ## Dependencies
 
 - **`tape-six`** (^1.15.0 — the driver-kit floor) — the core test library. Imports: `driver/TestWorker.js` (the kit base class), `driver/cli.js` (`runDriverCli`), plus `utils/config.js` (`printFlagOptions`) in the wrapper bin.
-- **`puppeteer`** — headless browser automation (Chromium and Firefox). Bundled Chromium installed via `postinstall`; Firefox fetched on demand (`npm run browser:all`).
+- **`puppeteer`** — headless browser automation (Chromium and Firefox). Its install script downloads Chrome; Firefox fetched on demand (`npm run browser:all`).
 
 ## Writing tests
 

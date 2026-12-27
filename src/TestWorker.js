@@ -29,7 +29,7 @@ export class TestWorker extends DriverTestWorker {
     try {
       return await puppeteer.launch(launchOptions);
     } catch (error) {
-      // postinstall only fetches Chrome, so the usual cause is a missing engine
+      // Puppeteer's install fetches only Chrome, so the usual cause is a missing engine
       // binary. Point at the install command; the wrapped error keeps Puppeteer's
       // own diagnostics.
       throw new Error(
