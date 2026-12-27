@@ -32,8 +32,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{matrix.node-version}}
-      - run: |
-          npm ci
-          npm test
-          npx puppeteer browsers install firefox
-          npm run test:firefox
+      # One step per command: on Windows, a block reports only its last command's exit code.
+      - run: npm ci
+      - run: npm test
+      - run: npx puppeteer browsers install firefox
+      - run: npm run test:firefox
