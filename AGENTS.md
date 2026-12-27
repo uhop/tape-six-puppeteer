@@ -22,6 +22,7 @@ There is no build step. `npm install` runs Puppeteer's own install script, which
 - **Test (all engines):** `npm run test:all` — fans out over Chromium and Firefox in one invocation (`--browsers all`)
 - **Test (Bun):** `npm run test:bun`
 - **Test (Deno):** `npm run test:deno`
+- **Test (CLI):** `npm run test:cli` — runs the CLI on broken test files in both engines and checks the reported reasons (needs Firefox)
 - **Install all engines:** `npm run browser:all` (Chromium + Firefox)
 - **Lint:** `npm run lint` (Prettier check)
 - **Lint fix:** `npm run lint:fix` (Prettier write)
@@ -42,6 +43,8 @@ tape-six-puppeteer/
 │   ├── TestWorker.js     # Puppeteer adapter for the kit's TestWorker base
 │   └── TestWorker.d.ts   # Type sidecar (@ts-self-types): narrows kit driver handles to Puppeteer types
 ├── tests/                # Test files (test-*.js, test-*.mjs, test-*.html)
+│   ├── cli/              # Node tests of the CLI, with their fixtures
+│   └── manual/           # Hand-runnable control-channel fixtures
 ├── wiki/                 # GitHub wiki documentation (submodule)
 ├── README.md
 └── LICENSE

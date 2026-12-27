@@ -16,6 +16,7 @@ tape-six-puppeteer/
 │   ├── TestWorker.js     # Puppeteer adapter for the kit's TestWorker base
 │   └── TestWorker.d.ts   # Type sidecar (@ts-self-types): narrows the kit's driver handles to Puppeteer types
 ├── tests/                # Automated tests (test-*.js, test-*.mjs, test-*.html);
+│                         # tests/cli/ runs the CLI on broken files, from Node;
 │                         # tests/manual/ holds hand-runnable control-channel fixtures
 └── wiki/                 # GitHub wiki documentation (submodule)
 ```

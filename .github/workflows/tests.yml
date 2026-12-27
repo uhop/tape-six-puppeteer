@@ -37,3 +37,4 @@ jobs:
       - run: npm test
       - run: npx puppeteer browsers install firefox
       - run: npm run test:firefox
+      - run: npm run test:cli
