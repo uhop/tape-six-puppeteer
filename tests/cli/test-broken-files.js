@@ -79,4 +79,11 @@ for (const browser of supportedBrowsers) {
       t.matchString(failures[name]?.[0] ?? '', reason, `${name} gives the reason`);
     }
   });
+
+  test(`a page inside a test cannot end the run in ${browser}`, {timeout: 60_000}, async t => {
+    const {code, output} = await runCli(browser, ['opens-frame.js'], t.signal);
+    t.equal(code, 1, 'the failure is not lost');
+    t.deepEqual(failuresByFile(output), {'opens-frame.js': ['a real failure']});
+    t.matchString(output, /"after the frame"/, 'the test goes on');
+  });
 }

@@ -239,7 +239,7 @@ For `.js`/`.mjs` files:
 
 ```
 iframe tape-six → ProxyReporter → window.parent.__tape6_reporter(id, event)
-  → page.exposeFunction → Node.js TestWorker.report(id, event) → reporter
+  → __tape6_driverReport (page.exposeFunction) → Node.js TestWorker.report(id, event) → reporter
 ```
 
 ### Unsupported files
